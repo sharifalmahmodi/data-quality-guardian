@@ -11,7 +11,7 @@ rows. dqguard profiles a dataset in seconds and tells you exactly what
 is wrong — with a transparent quality score you can gate a pipeline on.
 
 ```bash
-pip install dqguard          # or: pip install -e .  from a clone
+pip install data-quality-guardian
 dqguard check sales.csv --html report.html
 dqguard compare yesterday.csv today.csv
 ```
@@ -68,6 +68,8 @@ it works as a CI gate:
 dqguard check data.csv                # terminal report (CSV/Excel/JSON)
 dqguard check data.csv --html r.html  # + standalone HTML report
 dqguard check data.csv --json         # machine-readable output
+dqguard check data.csv --rules rules.yaml  # + your own YAML rules
+dqguard ref orders.csv customer_id customers.csv id  # orphan foreign keys
 dqguard compare old.csv new.csv       # schema + distribution drift
 ```
 
@@ -81,7 +83,7 @@ dqguard compare old.csv new.csv       # schema + distribution drift
 ## Development
 
 ```bash
-python -m unittest discover -s tests   # 12 tests
+python -m unittest discover -s tests   # 17 tests
 ```
 
 Built by [Sharif AL-Mahmodi](https://github.com/sharifalmahmodi) —
