@@ -16,6 +16,7 @@ import pandas as pd
 from .checks import analyze
 from .compare import compare
 from .report import render_compare_text, render_html, render_text
+from .rules import check_referential, check_rules, load_rules
 
 
 def _load(path: str) -> pd.DataFrame:
@@ -43,6 +44,16 @@ def main(argv: list[str] | None = None) -> int:
                          help="also write a standalone HTML report")
     p_check.add_argument("--json", action="store_true",
                          help="print machine-readable JSON")
+    p_check.add_argument("--rules", metavar="PATH",
+                         help="YAML/JSON file with custom validation rules")
+
+    p_ref = sub.add_parser(
+        "ref", help="find orphan foreign keys between two tables")
+    p_ref.add_argument("child")
+    p_ref.add_argument("child_key")
+    p_ref.add_argument("parent")
+    p_ref.add_argument("parent_key")
+    p_ref.add_argument("--json", action="store_true")
 
     p_cmp = sub.add_parser("compare",
                            help="detect drift between two dataset versions")
@@ -52,19 +63,46 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
+    if args.command == "ref":
+        result = check_referential(_load(args.child), args.child_key,
+                                   _load(args.parent), args.parent_key)
+        if args.json:
+            print(json.dumps(result, indent=2, default=str))
+        else:
+            print(f"Orphan keys {args.child_key} -> {args.parent_key}: "
+                  f"{result['orphans']:,} ({result['orphan_pct']}%)")
+            if result["examples"]:
+                print(f"Examples: {result['examples']}")
+        return 0 if result["orphans"] == 0 else 1
+
     if args.command == "check":
         df = _load(args.file)
         result = analyze(df)
+        violations = []
+        if args.rules:
+            violations = check_rules(df, load_rules(args.rules))
+            result["rule_violations"] = violations
         if args.json:
             print(json.dumps(result, indent=2, default=str))
         else:
             print(render_text(Path(args.file).name, result))
+            if args.rules:
+                if violations:
+                    print("\nRule violations:")
+                    for v in violations:
+                        print(f"  {v['column']} [{v['rule']}]: "
+                              f"{v['violations']:,} rows"
+                              + (f" e.g. {v['examples']}"
+                                 if v["examples"] else ""))
+                else:
+                    print("\nAll custom rules passed.")
         if args.html:
             Path(args.html).write_text(
                 render_html(Path(args.file).name, result), encoding="utf-8")
             print(f"\nHTML report written to {args.html}")
         # Non-zero exit when quality is poor: usable as a CI gate.
-        return 0 if result["quality"]["score"] >= 60 else 1
+        ok = result["quality"]["score"] >= 60 and not violations
+        return 0 if ok else 1
 
     old, new = _load(args.old), _load(args.new)
     result = compare(old, new)
