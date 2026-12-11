@@ -7,7 +7,7 @@ name = "data-quality-guardian"
 version = "0.2.0"
 description = "Catch data-quality problems before they reach your dashboard"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Sharif AL-Mahmodi" }]
 keywords = ["data-quality", "data-validation", "pandas", "profiling",
