@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dqguard"
+version = "0.1.0"
+description = "Catch data-quality problems before they reach your dashboard"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.5", "numpy>=1.23"]
+
+[project.scripts]
+dqguard = "dqguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dqguard*"]
