@@ -1,0 +1,18 @@
+# Example dqguard rules for the Sample Superstore dataset
+columns:
+  Sales:
+    not_null: true
+    min: 0
+  Quantity:
+    min: 1
+    max: 100
+  Discount:
+    min: 0
+    max: 1
+  Region:
+    allowed: [West, East, Central, South]
+  Segment:
+    allowed: [Consumer, Corporate, Home Office]
+table:
+  min_rows: 1000
+  max_duplicate_pct: 1.0
