@@ -71,8 +71,8 @@ dqguard compare old.csv new.csv       # schema + distribution drift
 
 ## Roadmap
 
-- [ ] Custom rules file (YAML): ranges, regex, allowed categories
-- [ ] Referential checks across two tables (orphan foreign keys)
+- [x] Custom rules file (YAML): ranges, regex, allowed categories
+- [x] Referential checks across two tables (orphan foreign keys)
 - [ ] Great Expectations / Soda export
 - [ ] Publish to PyPI
 
