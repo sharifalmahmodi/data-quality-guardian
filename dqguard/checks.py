@@ -16,12 +16,18 @@ def _is_numeric(series: pd.Series) -> bool:
     return pd.api.types.is_numeric_dtype(series)
 
 
+def _is_text(series: pd.Series) -> bool:
+    """Text columns: object dtype on pandas 2, str dtype on pandas 3."""
+    return (series.dtype == object
+            or pd.api.types.is_string_dtype(series))
+
+
 def check_missing(df: pd.DataFrame) -> list[dict]:
     out = []
     for col in df.columns:
         missing = int(df[col].isna().sum())
         # Empty / whitespace-only strings count as missing too.
-        if df[col].dtype == object:
+        if _is_text(df[col]):
             missing += int((df[col].astype(str).str.strip() == "").sum()
                            - df[col].isna().sum())
             missing = max(missing, int(df[col].isna().sum()))
@@ -46,7 +52,7 @@ def check_types(df: pd.DataFrame) -> list[dict]:
     """Numbers and dates hiding inside text columns."""
     out = []
     for col in df.columns:
-        if df[col].dtype != object:
+        if not _is_text(df[col]):
             continue
         values = df[col].dropna().astype(str).str.strip()
         values = values[values != ""]
@@ -108,7 +114,7 @@ def check_categories(df: pd.DataFrame) -> list[dict]:
     """Same category written several ways: 'Yemen', 'yemen ', 'YEMEN'."""
     out = []
     for col in df.columns:
-        if df[col].dtype != object:
+        if not _is_text(df[col]):
             continue
         values = df[col].dropna().astype(str)
         if values.nunique() > 200:
@@ -159,7 +165,7 @@ def column_profile(df: pd.DataFrame) -> list[dict]:
                 "median": float(s.median()),
                 "std": round(float(s.std()), 3) if s.notna().sum() > 1 else 0.0,
             })
-        elif s.dtype == object and s.notna().any():
+        elif _is_text(s) and s.notna().any():
             top = s.value_counts().head(3)
             row["top_values"] = {str(k): int(v) for k, v in top.items()}
         out.append(row)

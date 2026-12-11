@@ -29,7 +29,9 @@ def compare(old: pd.DataFrame, new: pd.DataFrame) -> dict:
                 "old_missing_pct": round(100 * float(old[col].isna().mean()), 2),
                 "new_missing_pct": round(100 * float(new[col].isna().mean()), 2),
             })
-        elif old[col].dtype == object and old[col].nunique() <= 200:
+        elif (old[col].dtype == object
+                or pd.api.types.is_string_dtype(old[col])) \
+                and old[col].nunique() <= 200:
             old_cats = set(old[col].dropna().astype(str))
             new_cats = set(new[col].dropna().astype(str))
             if old_cats != new_cats:
