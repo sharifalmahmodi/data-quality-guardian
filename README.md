@@ -1,5 +1,7 @@
 # dqguard — Data Quality Guardian
 
+[![tests](https://github.com/sharifalmahmodi/data-quality-guardian/actions/workflows/tests.yml/badge.svg)](https://github.com/sharifalmahmodi/data-quality-guardian/actions/workflows/tests.yml)
+
 **Catch data-quality problems before they reach your dashboard.**
 
 Every analyst knows the pain: you build the dashboard, present the
