@@ -11,7 +11,7 @@ rows. dqguard profiles a dataset in seconds and tells you exactly what
 is wrong — with a transparent quality score you can gate a pipeline on.
 
 ```bash
-pip install data-quality-guardian
+git clone https://github.com/sharifalmahmodi/data-quality-guardian.git && cd data-quality-guardian && pip install .  # PyPI publication pending
 dqguard check sales.csv --html report.html
 dqguard compare yesterday.csv today.csv
 ```
