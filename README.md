@@ -51,6 +51,18 @@ On the global layoffs dataset it scores 75.5/100 (grade B) and flags
 that `percentage_laid_off` is 33.25% missing — exactly why any analysis
 must handle those NULLs explicitly instead of averaging blindly.
 
+## Screenshots — real runs on real METAR data
+
+dqguard run on 88,467 real hourly METAR rows from Riyadh (OERK) and
+17,597 from Aden (OYAA), 20 Dec 2026. It flagged 91.96% missing weather
+codes in Riyadh, visibility outliers, constant coordinate columns, and —
+with custom YAML rules on Aden — 50 null-visibility rows, failing the
+gate with exit code 1. Rules file: `examples/metar-rules.yaml`.
+
+![dqguard check on Riyadh METAR](docs/screenshots/01-check-riyadh-metar.png)
+![dqguard compare Riyadh to Aden](docs/screenshots/02-compare-riyadh-aden.png)
+![dqguard rules gate on Aden METAR](docs/screenshots/03-rules-aden-metar.png)
+
 ## Quality score — transparent by design
 
 Start at 100, deduct: missing cells % × 2 (max −40), duplicate rows %
