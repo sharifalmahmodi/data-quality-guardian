@@ -1,0 +1,11 @@
+# Example dqguard rules for hourly METAR station data
+columns:
+  vsby:
+    not_null: true
+    min: 0
+    max: 10
+  station:
+    allowed: [OERK, OYAA]
+table:
+  min_rows: 1000
+  max_duplicate_pct: 1.0
