@@ -28,6 +28,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .missing import missing_mask, normalize_missing
+
 
 def load_rules(path: str) -> dict:
     text = Path(path).read_text(encoding="utf-8")
@@ -50,34 +52,39 @@ def check_rules(df: pd.DataFrame, rules: dict) -> list[dict]:
                                   ["column missing from dataset"]))
             continue
         s = df[col]
-        if spec.get("not_null") and s.isna().any():
-            out.append(_violation(col, "not_null", s.isna().sum()))
+        missing = missing_mask(s)
+        if spec.get("not_null") and missing.any():
+            out.append(_violation(col, "not_null", missing.sum()))
         if spec.get("unique"):
-            dup = s[s.notna()].duplicated().sum()
+            dup = s[~missing].duplicated().sum()
             if dup:
                 out.append(_violation(
                     col, "unique", dup,
                     s[s.duplicated(keep=False)].unique().tolist()))
         numeric = pd.to_numeric(s, errors="coerce")
+        # Non-missing text that is not a number must not silently pass a
+        # numeric bound: NaN comparisons are False, so count it as a
+        # violation of the bound it cannot satisfy.
+        not_numeric = ~missing & numeric.isna()
         if "min" in spec:
-            bad = numeric < spec["min"]
+            bad = (numeric < spec["min"]) | not_numeric
             if bad.any():
                 out.append(_violation(col, f"min >= {spec['min']}",
                                       bad.sum(), s[bad].tolist()))
         if "max" in spec:
-            bad = numeric > spec["max"]
+            bad = (numeric > spec["max"]) | not_numeric
             if bad.any():
                 out.append(_violation(col, f"max <= {spec['max']}",
                                       bad.sum(), s[bad].tolist()))
         if spec.get("allowed") is not None:
             allowed = set(map(str, spec["allowed"]))
-            bad = s.notna() & ~s.astype(str).isin(allowed)
+            bad = ~missing & ~s.astype(str).isin(allowed)
             if bad.any():
                 out.append(_violation(col, "allowed values", bad.sum(),
                                       s[bad].unique().tolist()))
         if spec.get("regex"):
             pattern = re.compile(spec["regex"])
-            bad = s.notna() & ~s.astype(str).str.match(pattern)
+            bad = ~missing & ~s.astype(str).str.match(pattern)
             if bad.any():
                 out.append(_violation(col, f"regex {spec['regex']}",
                                       bad.sum(), s[bad].tolist()))
@@ -87,20 +94,21 @@ def check_rules(df: pd.DataFrame, rules: dict) -> list[dict]:
         out.append(_violation("(table)", f"min_rows >= {table['min_rows']}",
                               table["min_rows"] - len(df)))
     if "max_duplicate_pct" in table and len(df):
-        pct = 100 * df.duplicated().sum() / len(df)
+        pct = 100 * normalize_missing(df).duplicated().sum() / len(df)
         if pct > table["max_duplicate_pct"]:
             out.append(_violation(
                 "(table)",
                 f"max_duplicate_pct <= {table['max_duplicate_pct']}",
-                df.duplicated().sum(), [f"actual {pct:.2f}%"]))
+                normalize_missing(df).duplicated().sum(), [f"actual {pct:.2f}%"]))
     return out
 
 
 def check_referential(child: pd.DataFrame, child_key: str,
                       parent: pd.DataFrame, parent_key: str) -> dict:
     """Orphan foreign keys: child rows pointing at parents that don't exist."""
-    parent_values = set(parent[parent_key].dropna())
-    mask = child[child_key].notna() & ~child[child_key].isin(parent_values)
+    parent_values = set(parent[parent_key][~missing_mask(parent[parent_key])])
+    mask = ~missing_mask(child[child_key]) & \
+        ~child[child_key].isin(parent_values)
     return {
         "child_key": child_key, "parent_key": parent_key,
         "orphans": int(mask.sum()),

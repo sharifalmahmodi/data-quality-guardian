@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from .missing import missing_mask, present
+
 
 def compare(old: pd.DataFrame, new: pd.DataFrame) -> dict:
     old_cols, new_cols = set(old.columns), set(new.columns)
@@ -26,14 +28,14 @@ def compare(old: pd.DataFrame, new: pd.DataFrame) -> dict:
                 "old_mean": round(old_mean, 3),
                 "new_mean": round(new_mean, 3),
                 "mean_change_pct": round(change, 2),
-                "old_missing_pct": round(100 * float(old[col].isna().mean()), 2),
-                "new_missing_pct": round(100 * float(new[col].isna().mean()), 2),
+                "old_missing_pct": round(100 * float(missing_mask(old[col]).mean()), 2),
+                "new_missing_pct": round(100 * float(missing_mask(new[col]).mean()), 2),
             })
         elif (old[col].dtype == object
                 or pd.api.types.is_string_dtype(old[col])) \
                 and old[col].nunique() <= 200:
-            old_cats = set(old[col].dropna().astype(str))
-            new_cats = set(new[col].dropna().astype(str))
+            old_cats = set(present(old[col]).astype(str))
+            new_cats = set(present(new[col]).astype(str))
             if old_cats != new_cats:
                 category_shifts.append({
                     "column": str(col),

@@ -11,6 +11,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from .missing import missing_mask, normalize_missing, present, token_breakdown
+
 
 def _is_numeric(series: pd.Series) -> bool:
     return pd.api.types.is_numeric_dtype(series)
@@ -25,23 +27,22 @@ def _is_text(series: pd.Series) -> bool:
 def check_missing(df: pd.DataFrame) -> list[dict]:
     out = []
     for col in df.columns:
-        missing = int(df[col].isna().sum())
-        # Empty / whitespace-only strings count as missing too.
-        if _is_text(df[col]):
-            missing += int((df[col].astype(str).str.strip() == "").sum()
-                           - df[col].isna().sum())
-            missing = max(missing, int(df[col].isna().sum()))
+        missing = int(missing_mask(df[col]).sum())
         if missing:
-            out.append({
+            row = {
                 "column": str(col),
                 "missing": missing,
-                "missing_pct": round(100 * missing / len(df), 2),
-            })
+                "missing_pct": round(100 * missing / len(df), 2) if len(df) else 0.0,
+            }
+            tokens = token_breakdown(df[col])
+            if tokens:
+                row["tokens"] = tokens
+            out.append(row)
     return sorted(out, key=lambda r: -r["missing_pct"])
 
 
 def check_duplicates(df: pd.DataFrame) -> dict:
-    dup = int(df.duplicated().sum())
+    dup = int(normalize_missing(df).duplicated().sum())
     return {
         "duplicate_rows": dup,
         "duplicate_pct": round(100 * dup / len(df), 2) if len(df) else 0.0,
@@ -54,8 +55,7 @@ def check_types(df: pd.DataFrame) -> list[dict]:
     for col in df.columns:
         if not _is_text(df[col]):
             continue
-        values = df[col].dropna().astype(str).str.strip()
-        values = values[values != ""]
+        values = present(df[col]).astype(str).str.strip()
         if values.empty:
             continue
         numeric = pd.to_numeric(values.str.replace(",", "", regex=False),
@@ -116,7 +116,7 @@ def check_categories(df: pd.DataFrame) -> list[dict]:
     for col in df.columns:
         if not _is_text(df[col]):
             continue
-        values = df[col].dropna().astype(str)
+        values = present(df[col]).astype(str)
         if values.nunique() > 200:
             continue
         normalized = values.str.strip().str.lower()
@@ -136,11 +136,11 @@ def check_categories(df: pd.DataFrame) -> list[dict]:
 def check_columns(df: pd.DataFrame) -> list[dict]:
     out = []
     for col in df.columns:
-        s = df[col]
+        s = present(df[col])
         issues = []
         if s.nunique(dropna=True) <= 1:
             issues.append("constant column (one unique value)")
-        if s.nunique(dropna=True) == len(s.dropna()) and len(s) > 20 \
+        if s.nunique(dropna=True) == len(s) and len(s) > 20 \
                 and not _is_numeric(s):
             issues.append("every value unique (likely an ID, not a category)")
         if issues:
@@ -155,8 +155,9 @@ def column_profile(df: pd.DataFrame) -> list[dict]:
         row = {
             "column": str(col),
             "dtype": str(s.dtype),
-            "unique": int(s.nunique(dropna=True)),
-            "missing_pct": round(100 * float(s.isna().mean()), 2),
+            "unique": int(present(s).nunique(dropna=True)),
+            "missing_pct": round(100 * float(missing_mask(s).mean()), 2)
+            if len(s) else 0.0,
         }
         if _is_numeric(s) and s.notna().any():
             row.update({
@@ -166,7 +167,7 @@ def column_profile(df: pd.DataFrame) -> list[dict]:
                 "std": round(float(s.std()), 3) if s.notna().sum() > 1 else 0.0,
             })
         elif _is_text(s) and s.notna().any():
-            top = s.value_counts().head(3)
+            top = present(s).value_counts().head(3)
             row["top_values"] = {str(k): int(v) for k, v in top.items()}
         out.append(row)
     return out

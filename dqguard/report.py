@@ -19,6 +19,7 @@ def render_text(name: str, r: dict) -> str:
     if r["missing"]:
         lines.append("Missing values:")
         lines += [f"  {m['column']}: {m['missing']:,} ({m['missing_pct']}%)"
+                  + (f" tokens {m['tokens']}" if m.get("tokens") else "")
                   for m in r["missing"][:10]]
     else:
         lines.append("Missing values: none")
@@ -93,7 +94,7 @@ def render_html(name: str, r: dict) -> str:
              "D": "#F4A261", "F": "#EF476F"}[q["grade"]]
     sections = [
         ("Missing values", _table(
-            ["Column", "Missing", "Missing %"],
+            ["Column", "Missing", "Missing %", "Tokens"],
             [[m["column"], f"{m['missing']:,}", m["missing_pct"]]
              for m in r["missing"]])),
         ("Duplicate rows", _table(
