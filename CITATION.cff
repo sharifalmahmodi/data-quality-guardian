@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use dqguard, please cite it as below."
+title: "dqguard — Data Quality Guardian"
+version: 0.3.0
+date-released: 2026-12-24
+authors:
+  - family-names: "AL-Mahmodi"
+    given-names: "Sharif"
+url: "https://github.com/sharifalmahmodi/data-quality-guardian"
+license: MIT

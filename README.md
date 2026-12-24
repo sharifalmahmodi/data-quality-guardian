@@ -63,6 +63,33 @@ gate with exit code 1. Rules file: `examples/metar-rules.yaml`.
 ![dqguard compare Riyadh to Aden](docs/screenshots/02-compare-riyadh-aden.png)
 ![dqguard rules gate on Aden METAR](docs/screenshots/03-rules-aden-metar.png)
 
+## 0.3.0 — the missingness contract
+
+Real exports spell "missing" many ways, and 0.2.0 only counted some of
+them. On the UCI Adult dataset (48,842 rows) it reported **zero missing
+values** while 6,465 cells held the documented unknown marker `?`
+(occupation 5.75% of rows, workclass 5.73%, native-country 1.75%) —
+and a `not_null` rule on occupation passed cleanly. Quality score was
+92.0; counting the tokens honestly gives 90.2. UCI Heart Disease
+(Cleveland) hid 6 more `?` cells in `ca`/`thal` (97.6 -> 97.3). A
+second bug undercounted columns mixing NaN and empty strings
+(`max(na, empty)` instead of their union), and `min`/`max` rules
+silently passed non-numeric text like `"abc"`.
+
+0.3.0 defines one contract (`dqguard/missing.py`): NULL/NaN,
+empty/whitespace strings, and text tokens (`?`, `-`, `N/A`, `null`,
+`unknown`, `غير معروف`, ...) are missing — each row counted once, with
+a per-column token breakdown so you can see exactly what was counted.
+Tokens no longer pose as categories, rows differing only by missing
+spelling are duplicates, and numeric bounds flag non-numeric text.
+Numeric sentinels (`-999` and friends) are deliberately **not**
+guessed: without dataset documentation they are indistinguishable
+from real measurements. Reproduce the numbers with
+`python scripts/missing_contract_benchmark.py`
+(results: `docs/missing-contract.json`).
+
+![dqguard 0.3.0 missingness contract benchmark](docs/screenshots/04-missing-contract.png)
+
 ## Quality score — transparent by design
 
 Start at 100, deduct: missing cells % × 2 (max −40), duplicate rows %
@@ -95,7 +122,7 @@ dqguard compare old.csv new.csv       # schema + distribution drift
 ## Development
 
 ```bash
-python -m unittest discover -s tests   # 17 tests
+python -m unittest discover -s tests   # 26 tests
 ```
 
 Built by [Sharif AL-Mahmodi](https://github.com/sharifalmahmodi) —
