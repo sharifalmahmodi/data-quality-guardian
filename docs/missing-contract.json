@@ -1,0 +1,118 @@
+{
+  "adult": {
+    "rows": 48842,
+    "columns": 15,
+    "before_missing_by_column": {},
+    "after_missing": [
+      {
+        "column": "occupation",
+        "missing": 2809,
+        "missing_pct": 5.75,
+        "tokens": {
+          "?": 2809
+        }
+      },
+      {
+        "column": "workclass",
+        "missing": 2799,
+        "missing_pct": 5.73,
+        "tokens": {
+          "?": 2799
+        }
+      },
+      {
+        "column": "native-country",
+        "missing": 857,
+        "missing_pct": 1.75,
+        "tokens": {
+          "?": 857
+        }
+      }
+    ],
+    "missed_cells": 6465,
+    "before_quality": {
+      "score": 92.0,
+      "grade": "A",
+      "deductions": {
+        "missing_values": 0.0,
+        "duplicate_rows": 0.1,
+        "outliers": 7.9
+      }
+    },
+    "after_quality": {
+      "score": 90.2,
+      "grade": "A",
+      "deductions": {
+        "missing_values": 1.8,
+        "duplicate_rows": 0.1,
+        "outliers": 7.9
+      }
+    },
+    "after_duplicates": {
+      "duplicate_rows": 29,
+      "duplicate_pct": 0.06
+    },
+    "rule_violations_after": [
+      {
+        "column": "occupation",
+        "rule": "not_null",
+        "violations": 2809,
+        "examples": []
+      }
+    ]
+  },
+  "heart": {
+    "rows": 303,
+    "columns": 14,
+    "before_missing_by_column": {},
+    "after_missing": [
+      {
+        "column": "ca",
+        "missing": 4,
+        "missing_pct": 1.32,
+        "tokens": {
+          "?": 4
+        }
+      },
+      {
+        "column": "thal",
+        "missing": 2,
+        "missing_pct": 0.66,
+        "tokens": {
+          "?": 2
+        }
+      }
+    ],
+    "missed_cells": 6,
+    "before_quality": {
+      "score": 97.6,
+      "grade": "A",
+      "deductions": {
+        "missing_values": 0.0,
+        "duplicate_rows": 0.0,
+        "outliers": 2.4
+      }
+    },
+    "after_quality": {
+      "score": 97.3,
+      "grade": "A",
+      "deductions": {
+        "missing_values": 0.3,
+        "duplicate_rows": 0.0,
+        "outliers": 2.4
+      }
+    },
+    "after_duplicates": {
+      "duplicate_rows": 0,
+      "duplicate_pct": 0.0
+    },
+    "rule_violations_after": [
+      {
+        "column": "ca",
+        "rule": "not_null",
+        "violations": 4,
+        "examples": []
+      }
+    ]
+  }
+}
