@@ -16,7 +16,8 @@ import pandas as pd
 from .checks import analyze
 from .compare import compare
 from .report import render_compare_text, render_html, render_text
-from .rules import check_referential, check_rules, load_rules
+from .rules import (RulesContractError, check_referential,
+                    check_rules, load_rules)
 
 
 def _load(path: str) -> pd.DataFrame:
@@ -80,7 +81,11 @@ def main(argv: list[str] | None = None) -> int:
         result = analyze(df)
         violations = []
         if args.rules:
-            violations = check_rules(df, load_rules(args.rules))
+            try:
+                violations = check_rules(df, load_rules(args.rules))
+            except RulesContractError as exc:
+                print(f"Invalid rules file: {exc}", file=sys.stderr)
+                return 2
             result["rule_violations"] = violations
         if args.json:
             print(json.dumps(result, indent=2, default=str))
