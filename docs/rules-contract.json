@@ -1,0 +1,337 @@
+{
+  "grid": "24 invalid rules documents, 3 valid controls",
+  "legacy_0_3_0": {
+    "silently_accepted": 14,
+    "unnamed_crashes": 10,
+    "refused_by_name": 0
+  },
+  "fixed": {
+    "refused_by_name": 24,
+    "controls_identical": true
+  },
+  "harm_example": "typo_notnull / typo_minimum / typo_table_min_row / unknown_rule_key: legacy reported 0 violations on data with a null and a negative sale; the correctly spelled rules flag both. The CI gate passed because the rule was never applied.",
+  "rows": {
+    "typo_notnull": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: unknown rule(s) ['notnull']; expected subset of ['allowed', 'max', 'min', 'not_null', 'regex', 'unique']"
+      }
+    },
+    "typo_minimum": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: unknown rule(s) ['minimum']; expected subset of ['allowed', 'max', 'min', 'not_null', 'regex', 'unique']"
+      }
+    },
+    "typo_table_min_row": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table: unknown rule(s) ['min_row']; expected subset of ['max_duplicate_pct', 'min_rows']"
+      }
+    },
+    "typo_top_level": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "rules: unknown top-level key(s) ['column']; expected 'columns' and/or 'table'"
+      }
+    },
+    "not_null_false_string": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 1,
+        "detail": [
+          "sales:not_null:1"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales.not_null: must be true/false, got 'false'"
+      }
+    },
+    "unique_false_string": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 1,
+        "detail": [
+          "email:unique:1"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.email.unique: must be true/false, got 'false'"
+      }
+    },
+    "allowed_bare_string": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 1,
+        "detail": [
+          "region:allowed values:4"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.region.allowed: must be a non-empty list, got 'West'"
+      }
+    },
+    "allowed_empty": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 1,
+        "detail": [
+          "region:allowed values:4"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.region.allowed: must be a non-empty list, got []"
+      }
+    },
+    "min_string": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "TypeError: Invalid comparison between dtype=float64 and str"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales.min: must be a finite number, got '0'"
+      }
+    },
+    "min_bool": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 1,
+        "detail": [
+          "sales:min >= True:1"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales.min: must be a finite number, got True"
+      }
+    },
+    "min_nan": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales.min: must be a finite number, got nan"
+      }
+    },
+    "min_gt_max": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 2,
+        "detail": [
+          "sales:min >= 10:1",
+          "sales:max <= 0:2"
+        ]
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: min 10 is greater than max 0"
+      }
+    },
+    "regex_invalid": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "error: unterminated character set at position 0"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.email.regex: invalid pattern (unterminated character set at position 0)"
+      }
+    },
+    "regex_nonstring": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "TypeError: first argument must be string or compiled pattern"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.email.regex: must be a non-empty string"
+      }
+    },
+    "spec_string": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "AttributeError: 'str' object has no attribute 'get'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: rules must be a mapping"
+      }
+    },
+    "spec_list": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "AttributeError: 'list' object has no attribute 'get'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: rules must be a mapping"
+      }
+    },
+    "columns_list": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "AttributeError: 'list' object has no attribute 'items'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns: must be a mapping of column -> rules"
+      }
+    },
+    "table_string": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "TypeError: string indices must be integers, not 'str'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table: must be a mapping"
+      }
+    },
+    "min_rows_string": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "TypeError: '<' not supported between instances of 'int' and 'str'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table.min_rows: must be a non-negative integer, got '100'"
+      }
+    },
+    "min_rows_negative": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table.min_rows: must be a non-negative integer, got -5"
+      }
+    },
+    "max_dup_pct_over100": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table.max_duplicate_pct: must be a number in [0, 100], got 150"
+      }
+    },
+    "max_dup_pct_string": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "UFuncTypeError: ufunc 'greater' did not contain a loop with signature matching types (<class 'numpy.dtypes.Float64DType'>, <class 'numpy.dtypes.StrDType'>) -> None"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "table.max_duplicate_pct: must be a number in [0, 100], got '1'"
+      }
+    },
+    "rules_list": {
+      "legacy_0_3_0": {
+        "outcome": "crash",
+        "error": "AttributeError: 'list' object has no attribute 'get'"
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "rules: must be a mapping with 'columns'/'table', got list"
+      }
+    },
+    "unknown_rule_key": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "refused_by_name",
+        "error": "columns.sales: unknown rule(s) ['positive']; expected subset of ['allowed', 'max', 'min', 'not_null', 'regex', 'unique']"
+      }
+    }
+  },
+  "controls": {
+    "valid_full": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 6,
+        "detail": [
+          "sales:not_null:1",
+          "sales:min >= 0:1",
+          "region:allowed values:1",
+          "email:unique:1",
+          "email:regex ^[^@]+@[^@]+$:1",
+          "(table):min_rows >= 100:96"
+        ]
+      },
+      "fixed": {
+        "outcome": "accepted",
+        "violations": 6,
+        "detail": [
+          "sales:not_null:1",
+          "sales:min >= 0:1",
+          "region:allowed values:1",
+          "email:unique:1",
+          "email:regex ^[^@]+@[^@]+$:1",
+          "(table):min_rows >= 100:96"
+        ]
+      },
+      "identical": true
+    },
+    "valid_empty": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "identical": true
+    },
+    "valid_minmax": {
+      "legacy_0_3_0": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "fixed": {
+        "outcome": "accepted",
+        "violations": 0,
+        "detail": []
+      },
+      "identical": true
+    }
+  }
+}
