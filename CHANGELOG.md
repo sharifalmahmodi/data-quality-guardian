@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — 2026-12-26
+- Rules contract (`validate_rules` in `dqguard/rules.py`): the rules
+  document is validated whole before any check runs. Unknown keys at
+  any level (typo'd `notnull`/`minimum`/`min_row` previously reported
+  zero violations), `"false"` strings for boolean flags, bare-string
+  or empty `allowed`, string/bool/NaN bounds, `min > max`, invalid
+  `regex`, and out-of-range table rules are refused by field name
+  (`RulesContractError`); CLI exits 2 naming the field.
+- Benchmark: `scripts/rules_contract_benchmark.py`, results in
+  `docs/rules-contract.json` — legacy 0.3.0 measured live: 14/24
+  invalid documents silently accepted, 10 unnamed crashes; fixed
+  24/24 refused by name, valid controls identical.
+- Headline checks/missingness contract unchanged (declared, not re-run).
+
 ## 0.3.0 — 2026-12-24
 - Missingness contract (`dqguard/missing.py`): NULL/NaN, empty/whitespace
   strings, and text tokens (`?`, `-`, `N/A`, `null`, `unknown`,

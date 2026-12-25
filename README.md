@@ -63,6 +63,31 @@ gate with exit code 1. Rules file: `examples/metar-rules.yaml`.
 ![dqguard compare Riyadh to Aden](docs/screenshots/02-compare-riyadh-aden.png)
 ![dqguard rules gate on Aden METAR](docs/screenshots/03-rules-aden-metar.png)
 
+## 0.4.0 — the rules contract
+
+A CI gate that passes because its rule was never applied is worse than
+no gate. Before 0.4.0 the rules document itself was never validated:
+a typo'd key (`notnull`, `minimum`, `min_row`) was silently ignored
+and reported **zero violations** on data with a null and a negative
+sale; `not_null: "false"` was truthy and enforced the rule anyway;
+`allowed: West` iterated the string character by character; `min: NaN`
+disabled the bound; and ten malformed shapes crashed with unnamed
+TypeErrors. Measured live on 0.3.0 over a fixed 24-document invalid
+grid: **14 silently accepted, 10 unnamed crashes, 0 refused by name**.
+
+0.4.0 validates the whole document in one place
+(`validate_rules`, shared by file loading, the API and the CLI):
+unknown keys at any level, non-boolean flags, non-finite or inverted
+bounds, empty/non-list `allowed`, uncompilable `regex`, and
+out-of-range table rules are refused by field name; the CLI exits 2
+with the field named instead of a traceback or a silent pass. After:
+**24/24 refused by name**, valid controls byte-identical. Headline
+checks and the missingness contract are unchanged (declared, not
+re-run). Reproduce with `python scripts/rules_contract_benchmark.py`
+(results: `docs/rules-contract.json`).
+
+![dqguard 0.4.0 rules contract benchmark](docs/screenshots/05-rules-contract.png)
+
 ## 0.3.0 — the missingness contract
 
 Real exports spell "missing" many ways, and 0.2.0 only counted some of
@@ -122,7 +147,7 @@ dqguard compare old.csv new.csv       # schema + distribution drift
 ## Development
 
 ```bash
-python -m unittest discover -s tests   # 26 tests
+python -m unittest discover -s tests   # 32 tests
 ```
 
 Built by [Sharif AL-Mahmodi](https://github.com/sharifalmahmodi) —
