@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 — 2026-12-27
+- Rules-weakening gate (`dqguard gate --baseline --candidate
+  [--allow-weakening] [--format text|json]`, `dqguard/gate.py`): names
+  every dimension in which candidate rules protect less than baseline
+  (column removed, not_null/unique dropped, min/max widened or removed,
+  allowed expanded/removed, regex removed/changed, min_rows lowered,
+  max_duplicate_pct raised), exit 1; strengthening listed and allowed;
+  invalid/missing refused by name, exit 2. Legacy 0.4.0 measured live:
+  gate was an invalid choice and weakened rules flipped a 200-row CSV
+  check exit 1 (5 violations) -> exit 0 silently.
+- First GitHub Action (`action.yml`, composite): check mode
+  (file/rules inputs) and gate mode (baseline-rules/candidate-rules);
+  CI `rules-gate` job runs the shipped action on identical rules and
+  asserts weakened rules exit 1. Fixtures `examples/ci-gate/`,
+  benchmark `scripts/ci_gate_benchmark.py` -> `docs/ci-gate.json`.
+- Residuals declared: rules-vs-rules only; changed regex = weakening
+  unless identical; allowed compared as string sets.
+- Headline checks unchanged (declared, not re-run). 34 tests.
+
 ## 0.4.0 — 2026-12-26
 - Rules contract (`validate_rules` in `dqguard/rules.py`): the rules
   document is validated whole before any check runs. Unknown keys at

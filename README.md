@@ -63,6 +63,42 @@ gate with exit code 1. Rules file: `examples/metar-rules.yaml`.
 ![dqguard compare Riyadh to Aden](docs/screenshots/02-compare-riyadh-aden.png)
 ![dqguard rules gate on Aden METAR](docs/screenshots/03-rules-aden-metar.png)
 
+## 0.5.0 — the rules-weakening gate + GitHub Action
+
+0.4.0 validated a rules document; nothing stopped a *candidate* rules
+file from quietly protecting less than the baseline. Measured live on
+0.4.0 (27 Dec 2026): the same 200-row CSV failed with 5 violations
+under baseline rules (exit 1) and printed "All custom rules passed"
+(exit 0) under weakened rules — `not_null` deleted, `min` 0 -> -100,
+`max` dropped, `allowed` expanded, a whole column's rules removed,
+`min_rows` 100 -> 1, `max_duplicate_pct` 1.0 -> 50.0, no warning.
+
+```bash
+dqguard gate --baseline rules.yaml --candidate rules.new.yaml
+# WEAKENED: columns.sales.not_null: true -> absent (check dropped)
+# ... every weakening named; exit 1. Strengthening is listed, allowed.
+```
+
+`gate` names every weakening dimension (column removed, flag dropped,
+bound widened/removed, `allowed` expanded/removed, `regex`
+removed/changed, table thresholds loosened); invalid or missing files
+are refused by name, exit 2; `--allow-weakening` downgrades to
+warnings. Residuals, declared: rules-vs-rules only, no data is
+scanned; a changed `regex` counts as weakening unless identical
+(pattern containment is undecidable in general); `allowed` compares
+as string sets, matching `check` semantics. Fixtures in
+`examples/ci-gate/`; reproduce with
+`python scripts/ci_gate_benchmark.py` (results: `docs/ci-gate.json`:
+identical 0, regressed 1, allowed 0, strengthened 0, missing/invalid
+2). Headline checks are unchanged (declared, not re-run).
+
+0.5.0 also ships the first **GitHub Action** (`action.yml`): check a
+dataset in CI, or run the gate with `baseline-rules`/`candidate-rules`
+inputs. This repo's CI runs the shipped action on identical rules and
+asserts weakened rules exit 1.
+
+![dqguard 0.5.0 rules gate output](docs/screenshots/06-rules-gate.png)
+
 ## 0.4.0 — the rules contract
 
 A CI gate that passes because its rule was never applied is worse than
@@ -135,6 +171,7 @@ dqguard check data.csv --json         # machine-readable output
 dqguard check data.csv --rules rules.yaml  # + your own YAML rules
 dqguard ref orders.csv customer_id customers.csv id  # orphan foreign keys
 dqguard compare old.csv new.csv       # schema + distribution drift
+dqguard gate --baseline a.yaml --candidate b.yaml  # rules may not weaken
 ```
 
 ## Roadmap
@@ -147,7 +184,7 @@ dqguard compare old.csv new.csv       # schema + distribution drift
 ## Development
 
 ```bash
-python -m unittest discover -s tests   # 32 tests
+python -m unittest discover -s tests   # 34 tests
 ```
 
 Built by [Sharif AL-Mahmodi](https://github.com/sharifalmahmodi) —

@@ -1,0 +1,52 @@
+name: "Data Quality Guardian"
+description: "Profile a CSV in CI, or fail when candidate data-quality rules protect less than a baseline rules file. Offline."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: "check-circle"
+  color: "green"
+inputs:
+  file:
+    description: "Dataset to check (CSV/JSON/XLSX); omit in gate mode"
+    default: ""
+  rules:
+    description: "Rules file for check mode (optional)"
+    default: ""
+  baseline-rules:
+    description: "Gate mode: baseline rules file (with candidate-rules, runs the rules-weakening gate instead of a check)"
+    default: ""
+  candidate-rules:
+    description: "Gate mode: candidate rules file"
+    default: ""
+  allow-weakening:
+    description: "Gate mode: report weakenings as warnings instead of failing (true/false)"
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install dqguard from this action
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: pip install "$ACTION_PATH"
+    - name: Run Data Quality Guardian
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_RULES: ${{ inputs.rules }}
+        INPUT_BASELINE: ${{ inputs.baseline-rules }}
+        INPUT_CANDIDATE: ${{ inputs.candidate-rules }}
+        INPUT_ALLOW: ${{ inputs.allow-weakening }}
+      run: |
+        if [ -n "$INPUT_BASELINE" ] || [ -n "$INPUT_CANDIDATE" ]; then
+          gate_args=(gate --baseline "$INPUT_BASELINE" --candidate "$INPUT_CANDIDATE")
+          if [ "$INPUT_ALLOW" = "true" ]; then gate_args+=(--allow-weakening); fi
+          dqguard "${gate_args[@]}"
+          exit $?
+        fi
+        check_args=(check "$INPUT_FILE")
+        if [ -n "$INPUT_RULES" ]; then check_args+=(--rules "$INPUT_RULES"); fi
+        dqguard "${check_args[@]}"
