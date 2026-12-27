@@ -14,3 +14,20 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e .
       - run: python -m unittest discover -s tests -v
+  rules-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shipped action passes identical rules
+        uses: ./
+        with:
+          baseline-rules: examples/ci-gate/baseline.yaml
+          candidate-rules: examples/ci-gate/identical.yaml
+      - name: Shipped action must fail weakened rules
+        shell: bash
+        run: |
+          pip install .
+          if dqguard gate --baseline examples/ci-gate/baseline.yaml \
+               --candidate examples/ci-gate/regressed.yaml; then
+            echo "weakened rules unexpectedly passed" >&2; exit 1
+          fi
