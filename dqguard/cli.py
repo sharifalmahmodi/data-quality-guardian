@@ -15,6 +15,7 @@ import pandas as pd
 
 from .checks import analyze
 from .compare import compare
+from .gate import compare_rules
 from .report import render_compare_text, render_html, render_text
 from .rules import (RulesContractError, check_referential,
                     check_rules, load_rules)
@@ -62,6 +63,17 @@ def main(argv: list[str] | None = None) -> int:
     p_cmp.add_argument("new")
     p_cmp.add_argument("--json", action="store_true")
 
+    p_gate = sub.add_parser(
+        "gate", help="fail if candidate rules protect less than baseline")
+    p_gate.add_argument("--baseline", required=True,
+                        help="baseline rules file (YAML/JSON)")
+    p_gate.add_argument("--candidate", required=True,
+                        help="candidate rules file (YAML/JSON)")
+    p_gate.add_argument("--allow-weakening", action="store_true",
+                        help="report weakenings as warnings, exit 0")
+    p_gate.add_argument("--format", choices=["text", "json"],
+                        default="text")
+
     args = parser.parse_args(argv)
 
     if args.command == "ref":
@@ -108,6 +120,31 @@ def main(argv: list[str] | None = None) -> int:
         # Non-zero exit when quality is poor: usable as a CI gate.
         ok = result["quality"]["score"] >= 60 and not violations
         return 0 if ok else 1
+
+    if args.command == "gate":
+        try:
+            result = compare_rules(load_rules(args.baseline),
+                                   load_rules(args.candidate))
+        except (RulesContractError, FileNotFoundError, OSError) as exc:
+            print(f"Invalid rules file: {exc}", file=sys.stderr)
+            return 2
+        if args.format == "json":
+            print(json.dumps(result, indent=2))
+        else:
+            for item in result["strengthenings"]:
+                print(f"  strengthened: {item}")
+            for item in result["weakenings"]:
+                print(f"  WEAKENED: {item}")
+            if result["passed"]:
+                print("Rules gate PASS: candidate protects at least as "
+                      "much as baseline.")
+            elif args.allow_weakening:
+                print(f"Rules gate: {len(result['weakenings'])} "
+                      "weakening(s) allowed by --allow-weakening.")
+            else:
+                print(f"Rules gate FAIL: {len(result['weakenings'])} "
+                      "weakening(s) vs baseline.")
+        return 0 if result["passed"] or args.allow_weakening else 1
 
     old, new = _load(args.old), _load(args.new)
     result = compare(old, new)
