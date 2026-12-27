@@ -1,0 +1,5 @@
+columns:
+  sales: {not_null: true, min: 0, max: 1000}
+  region: {allowed: [West, East]}
+  email: {regex: "^[^@]+@[^@]+\\.[^@]+$", unique: true}
+table: {min_rows: 100, max_duplicate_pct: 1.0}

@@ -1,0 +1,4 @@
+columns:
+  sales: {min: -100}
+  region: {allowed: [West, East, North]}
+table: {min_rows: 1, max_duplicate_pct: 50.0}
