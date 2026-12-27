@@ -90,3 +90,42 @@ class TestRulesContract(unittest.TestCase):
         v = check_rules(self.df, {"columns": {"sales": {"not_null": True, "min": 0}}})
         self.assertEqual([x["violations"] for x in v], [1, 1])
         self.assertEqual(check_rules(self.df, {}), [])
+
+
+class TestRulesGate(unittest.TestCase):
+    BASE = {"columns": {"sales": {"not_null": True, "min": 0, "max": 10},
+                        "region": {"allowed": ["West"]},
+                        "email": {"regex": "^a", "unique": True}},
+            "table": {"min_rows": 100, "max_duplicate_pct": 1.0}}
+
+    def test_identical_and_strengthened_pass(self):
+        from dqguard.gate import compare_rules
+        self.assertTrue(compare_rules(self.BASE, self.BASE)["passed"])
+        stronger = {"columns": {"sales": {"not_null": True, "min": 1,
+                                          "max": 9},
+                                "region": {"allowed": ["West"]},
+                                "email": {"regex": "^a", "unique": True}},
+                    "table": {"min_rows": 200, "max_duplicate_pct": 0.5}}
+        result = compare_rules(self.BASE, stronger)
+        self.assertTrue(result["passed"])
+        self.assertEqual(len(result["strengthenings"]), 4)
+
+    def test_every_weakening_dimension_named(self):
+        from dqguard.gate import compare_rules
+        weaker = {"columns": {"sales": {"min": -1},
+                              "region": {"allowed": ["West", "North"]}},
+                  "table": {"min_rows": 1, "max_duplicate_pct": 50.0}}
+        result = compare_rules(self.BASE, weaker)
+        self.assertFalse(result["passed"])
+        joined = "\n".join(result["weakenings"])
+        for name in ("columns.email", "columns.region.allowed",
+                     "columns.sales.not_null", "columns.sales.min",
+                     "columns.sales.max", "table.min_rows",
+                     "table.max_duplicate_pct"):
+            self.assertIn(name, joined)
+        changed = {"columns": {"sales": {"not_null": True, "min": 0,
+                                         "max": 10},
+                               "region": {"allowed": ["West"]},
+                               "email": {"regex": "^b", "unique": True}},
+                   "table": {"min_rows": 100, "max_duplicate_pct": 1.0}}
+        self.assertFalse(compare_rules(self.BASE, changed)["passed"])
