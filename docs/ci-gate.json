@@ -1,0 +1,40 @@
+{
+  "legacy_0.4.0": {
+    "gate_command": "invalid choice, exit 2",
+    "weakened_rules_check": "exit 1 (5 violations) -> exit 0, silently, same 200-row CSV"
+  },
+  "cases": {
+    "identical": {
+      "exit": 0,
+      "output": "Rules gate PASS: candidate protects at least as much as baseline."
+    },
+    "regressed": {
+      "exit": 1,
+      "output": "WEAKENED: columns.email: column rules removed entirely (['regex', 'unique'])\n  WEAKENED: columns.region.allowed: expanded with ['North']\n  WEAKENED: columns.sales.not_null: true -> absent (check dropped)\n  WEAKENED: columns.sales.min: 0 -> -100 (lower bound widened)\n  WEAKENED: columns.sales.max: 1000 -> absent (upper bound widened)\n  WEAKENED: table.min_rows: 100 -> 1\n  WEAKENED: table.max_duplicate_pct: 1.0 -> 50.0\nRules gate FAIL: 7 weakening(s) vs baseline."
+    },
+    "regressed_allowed": {
+      "exit": 0,
+      "output": "WEAKENED: columns.email: column rules removed entirely (['regex', 'unique'])\n  WEAKENED: columns.region.allowed: expanded with ['North']\n  WEAKENED: columns.sales.not_null: true -> absent (check dropped)\n  WEAKENED: columns.sales.min: 0 -> -100 (lower bound widened)\n  WEAKENED: columns.sales.max: 1000 -> absent (upper bound widened)\n  WEAKENED: table.min_rows: 100 -> 1\n  WEAKENED: table.max_duplicate_pct: 1.0 -> 50.0\nRules gate: 7 weakening(s) allowed by --allow-weakening."
+    },
+    "strengthened": {
+      "exit": 0,
+      "output": "strengthened: columns.email: column rules added (['regex', 'unique'])\n  strengthened: columns.region.allowed: narrowed, removed ['North']\n  strengthened: columns.sales.not_null: absent -> true\n  strengthened: columns.sales.min: -100 -> 0\n  strengthened: columns.sales.max: absent -> 1000\n  strengthened: table.min_rows: 1 -> 100\n  strengthened: table.max_duplicate_pct: 50.0 -> 1.0\nRules gate PASS: candidate protects at least as much as baseline."
+    },
+    "missing_file": {
+      "exit": 2,
+      "output": "Invalid rules file: [Errno 2] No such file or directory: 'nope.yaml'"
+    },
+    "invalid_rules": {
+      "exit": 2,
+      "output": "Invalid rules file: columns.sales: unknown rule(s) ['notnull']; expected subset of ['allowed', 'max', 'min', 'not_null', 'regex', 'unique']"
+    }
+  },
+  "expected_exits": {
+    "identical": 0,
+    "regressed": 1,
+    "regressed_allowed": 0,
+    "strengthened": 0,
+    "missing_file": 2,
+    "invalid_rules": 2
+  }
+}
